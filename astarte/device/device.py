@@ -369,8 +369,6 @@ class Device:
     def __on_connect(self, client, userdata, flags, rc):
         if rc != 0:
             print("Error while connecting: " + str(rc))
-
-        self.__is_connected = True
         client.subscribe(f'{self.__get_base_topic()}/control/consumer/properties')
         for interface in self.__introspection.get_all_server_owned_interfaces():
             client.subscribe(f'{self.__get_base_topic()}/{interface.name}/#')
