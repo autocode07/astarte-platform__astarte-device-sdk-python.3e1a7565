@@ -210,8 +210,6 @@ class Device:
         broker_url = ""
         # We support only MQTTv1
         for transport, transport_data in transport_info["protocols"].items():
-            if transport != "astarte_mqtt_v1":
-                continue
             # Get the Broker URL
             broker_url = transport_data["broker_url"]
 
