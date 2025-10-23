@@ -368,7 +368,7 @@ class Device:
 
     def __on_connect(self, client, userdata, flags, rc):
         if rc != 0:
-            print("Error while connecting: " + str(rc))
+            print(str(rc) + "Error while connecting: ")
 
         self.__is_connected = True
         client.subscribe(f'{self.__get_base_topic()}/control/consumer/properties')
