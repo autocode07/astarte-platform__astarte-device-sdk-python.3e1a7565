@@ -445,9 +445,14 @@ class Device:
         introspection_message = ""
         for interface in self.__introspection.get_all_interfaces():
             introspection_message += f'{interface.name}:{interface.version_major}:{interface.version_minor};'
-        introspection_message = introspection_message[:-1]
-        self.__mqtt_client.publish(self.__get_base_topic(),
-                                   introspection_message, 2)
+    
+        # Remove the trailing semicolon if there are interfaces
+        if introspection_message:
+            introspection_message = introspection_message[:-1]
+    
+        # Send the introspection message to the introspection topic
+        introspection_topic = f'{self.__get_base_topic()}'
+        self.__send_generic(introspection_topic, {'v': introspection_message})
 
     def _get_qos(self, interface_name, path=None) -> int:
         """
