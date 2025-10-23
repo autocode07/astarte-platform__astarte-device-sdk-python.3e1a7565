@@ -188,6 +188,13 @@ class Device:
         self.__mqtt_client.tls_insecure_set(self.__ignore_ssl_errors)
 
     def connect(self):
+        broker_url = ""
+
+        self.__mqtt_client.connect_async(parsed_url.hostname, parsed_url.port)
+        self.__mqtt_client.loop_start()
+
+        # Grab the URL components we care about
+        parsed_url = urlparse(broker_url)
         """
         Connects the Device asynchronously.
 
@@ -198,28 +205,21 @@ class Device:
         In case the Device gets disconnected unexpectedly, it will try to reconnect indefinitely until disconnect()
         is called.
         """
-        if self.__is_connected:
-            return
-
-        if not self.__is_crypto_setup:
-            self.__setup_crypto()
-
-        transport_info = pairing_handler.obtain_device_transport_information(
-            self.__device_id, self.__realm, self.__credentials_secret,
-            self.__pairing_base_url)
-        broker_url = ""
         # We support only MQTTv1
         for transport, transport_data in transport_info["protocols"].items():
             if transport != "astarte_mqtt_v1":
                 continue
             # Get the Broker URL
             broker_url = transport_data["broker_url"]
+        if self.__is_connected:
+            return
 
-        # Grab the URL components we care about
-        parsed_url = urlparse(broker_url)
+        transport_info = pairing_handler.obtain_device_transport_information(
+            self.__device_id, self.__realm, self.__credentials_secret,
+            self.__pairing_base_url)
 
-        self.__mqtt_client.connect_async(parsed_url.hostname, parsed_url.port)
-        self.__mqtt_client.loop_start()
+        if not self.__is_crypto_setup:
+            self.__setup_crypto()
 
     def disconnect(self):
         """
